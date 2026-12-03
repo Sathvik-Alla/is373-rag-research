@@ -38,10 +38,10 @@ const mapNodes = computed(() => isCareer.value ? [
       <h1 id="home-title">{{ isCareer ? 'Explore the work.' : 'Start with a source.' }}<span>{{ isCareer ? 'Build the evidence.' : 'Check the answer.' }}</span></h1>
       <p class="hero-description">{{ isCareer ? 'A career research plan connecting employer responsibilities to FastAPI work and a provisional backend engineering direction.' : 'A research plan for the Animated Realms Access Guide, answering account and permission questions with traceable evidence.' }}</p>
       <div class="hero-actions">
-        <a class="primary-link" href="#explore">Explore the research</a>
+        <a class="primary-link" :href="isCareer ? '#explore' : pageUrl('/app')">{{ isCareer ? 'Explore the research' : 'Ask the guide' }}</a>
         <a :href="pageUrl(isCareer ? '/employers' : '/architecture')">{{ isCareer ? 'Read employer sources' : 'Follow the source trace' }}</a>
       </div>
-      <p class="scope-note">{{ isCareer ? 'Three employer examples · Two career directions · Plan stage' : 'Five source notes · Five evaluation questions · Plan stage' }}</p>
+      <p class="scope-note">{{ isCareer ? 'Three employer examples · Two career directions · Plan stage' : 'Five source notes · Review 2 Build' }}</p>
     </div>
     <div class="evidence-map" :aria-label="isCareer ? 'Research connections' : 'Proposed source-to-answer process'">
       <p class="map-title">{{ isCareer ? 'From responsibility to evidence' : 'From content to a supported answer' }}</p>
@@ -70,7 +70,7 @@ const mapNodes = computed(() => isCareer.value ? [
 
   <section class="next-step">
     <div><p class="kicker">Put the research into practice</p><h2>{{ isCareer ? 'Make one capability visible.' : 'Test one complete journey.' }}</h2><p>{{ isCareer ? 'A hiring reader should find the role, open an artifact, and understand my contribution.' : 'An answer should point to the passage that supports it and identify missing evidence.' }}</p></div>
-    <div><a :href="pageUrl(isCareer ? '/portfolio' : '/evaluation')">{{ isCareer ? 'Open the portfolio plan' : 'Open the evaluation plan' }}</a><p>{{ isCareer ? 'The group case-study link and peer feedback are pending.' : 'The keyword experiment has run. App retrieval and generation are next.' }}</p></div>
+    <div><a :href="pageUrl(isCareer ? '/portfolio' : '/evaluation')">{{ isCareer ? 'Open the portfolio plan' : 'Open the evaluation plan' }}</a><p>{{ isCareer ? 'The group case-study link and peer feedback are pending.' : 'Try the Review 2 app and compare the generated answer with the retrieved passage.' }}</p></div>
   </section>
 </main>
 </template>
