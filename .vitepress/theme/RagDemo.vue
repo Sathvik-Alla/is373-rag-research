@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { withBase } from 'vitepress'
 import { buildPrompt, retrieve } from './retrieval.mjs'
 
-const question = ref('What does GET /api/admin return for a signed-in member?')
+const question = ref('What HTTP status code does a signed-in member receive when requesting GET /api/admin?')
 const status = ref('')
 const hit = ref(null)
 const answer = ref('')
