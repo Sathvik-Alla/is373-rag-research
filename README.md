@@ -15,3 +15,13 @@ Run `npm ci` and `npm run dev` to preview locally. Run `npm run build` to check 
 Design direction is inspired by [Keith Williams’s AI Career Atlas](https://keithwilliams.org/ai-career-research/) and its [repository](https://github.com/kaw393939/ai-career-research). The custom homepage and theme implement the design for this project’s own sources and evidence.
 
 [Open the website](https://sathvik-alla.github.io/is373-rag-research/). Select a topic on the homepage to inspect its decision and open the detailed research.
+
+## Review 2 Build
+
+[Open the question-answering app](https://sathvik-alla.github.io/is373-rag-research/app.html) and its [import record](https://sathvik-alla.github.io/is373-rag-research/app.html#import-record). The VitePress build converts five notes into one static JSON index. The app ranks chunks by shared terms, then runs FLAN-T5 Small locally in the browser using the top passage. This avoids a server and API credential for the first hosted version. The limits are a first-run model download and single-passage keyword retrieval.
+
+### Build check
+
+On December 3, 2026, Codex ran `npm run build` and `python check_baseline.py`. Both passed. A Node check compared the built JSON with the manifest importer, verified five unique stored chunks, and retrieved AR-01-v1-01 for “What does GET /api/admin return for a signed-in member?” The stored passage contains HTTP 403 and was included in the model prompt. The billing question returned no match. These checks cover the build and retrieval. A browser run is required to verify the generated answer.
+
+Sathvik supplied the project context and existing Studio 2 observations. Codex implemented the import, retrieval, and model integration and ran the build and retrieval checks.
