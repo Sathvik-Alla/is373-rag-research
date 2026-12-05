@@ -25,3 +25,28 @@ Design direction is inspired by [Keith Williams’s AI Career Atlas](https://kei
 On December 3, 2026, Codex ran `npm run build` and `python check_baseline.py`. Both passed. A Node check compared the built JSON with the manifest importer, verified five unique stored chunks, and retrieved AR-01-v1-01 for “What does GET /api/admin return for a signed-in member?” The stored passage contains HTTP 403 and was included in the model prompt. The billing question returned no match. In the local production preview, the first, more general wording produced the unsupported answer “a syncing tool.” The more specific question “What HTTP status code does a signed-in member receive when requesting GET /api/admin?” retrieved the same chunk and FLAN-T5 Small generated “HTTP 403,” which matches the passage. The billing question displayed that no passage matched and skipped generation. The more specific question is the demo default. Verify generated answers against the passage because wording can affect output even when retrieval finds the right note.
 
 Sathvik supplied the project context and existing Studio 2 observations. Codex implemented the import, retrieval, and model integration and ran the build and retrieval checks.
+
+## Review 3 Checked Release
+
+Checked December 5, 2026. The hosted Build uses index version 1 and FLAN-T5 Small. The [Review 3 branch](https://github.com/Sathvik-Alla/is373-rag-research/tree/codex/review-3-checked-release) adds repeatable release checks. [App](https://sathvik-alla.github.io/is373-rag-research/app.html) · [Source manifest](research.md#source-manifest) · [Issues](https://github.com/Sathvik-Alla/is373-rag-research/issues).
+
+### Setup
+
+Use Node.js 22 and Python 3. Run `npm ci`, `npm run build`, `node check-release.mjs`, and `python check_baseline.py`. Run `npm run preview` and open the app from the local URL. The supported question requires network access to download model files on first use.
+
+### Hosted app
+
+- “What HTTP status code does a signed-in member receive when requesting GET /api/admin?” generated **HTTP 403** using **AR-01-v1-01**. The [citation target](https://sathvik-alla.github.io/is373-rag-research/sources.html#ar-01) contains the same claim and distinguishes signed-out visitors (401) from administrators (200).
+- “How much does the annual billing plan cost?” matched no passage and generation was skipped.
+- After a fresh page load and a second submission, the supported question again returned HTTP 403 with AR-01-v1-01. GitHub Pages serves a published JSON file, so the app can load the corpus after browser state resets. The hosting provider controls server restarts.
+
+### Local checks
+
+- Two independent production builds emitted identical version 1 indexes with five unique chunks. Both passed the release assertions. The baseline also held five rows after two loads.
+- The release script checked that all five indexed IDs have citation anchors and a version 1 permission entry for original demo text. The manifest credits the Studio 2 origins. The guide and its notes are public. The 401/403/200 distinctions describe the Studio 2 app in the cited evidence.
+
+### Automated checks (CI)
+
+The [Review checks workflow](.github/workflows/checks.yml) builds the site and runs both checks on the Review 3 branch. See [GitHub Actions](https://github.com/Sathvik-Alla/is373-rag-research/actions) for remote results. Browser model generation was checked separately on the hosted app.
+
+The app uses keyword overlap and supplies one passage to the model. A paraphrase or multi-source question can fail, and a generated answer can misread its passage. Sathvik supplied the project context and prior Studio 2 observations. Codex implemented the release checks and ran the observed checks.
