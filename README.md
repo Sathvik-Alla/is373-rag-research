@@ -30,11 +30,17 @@ Sathvik supplied the project context and existing Studio 2 observations. Codex i
 
 Checked December 5, 2026. The hosted Build uses index version 1 and FLAN-T5 Small. The [Review 3 branch](https://github.com/Sathvik-Alla/is373-rag-research/tree/codex/review-3-checked-release) adds repeatable release checks. [App](https://sathvik-alla.github.io/is373-rag-research/app.html) · [Source manifest](research.md#source-manifest) · [Issues](https://github.com/Sathvik-Alla/is373-rag-research/issues).
 
+### Release decision
+
+The Plan evaluated FastAPI and PostgreSQL with pgvector alongside keyword and graph retrieval. The release uses five short, public notes, so a versioned JSON index built from the manifest fits on GitHub Pages and can be reproduced on every build. Browser inference runs FLAN-T5 Small without an application server or model API key. This makes it possible to open the guide and check the source in one browser session. Corpus updates require a rebuild, the first answer needs a model download, and keyword retrieval can miss paraphrases or questions that need multiple passages.
+
 ### Setup
 
 Use Node.js 22 and Python 3. Run `npm ci`, `npm run build`, `node check-release.mjs`, and `python check_baseline.py`. Run `npm run preview` and open the app from the local URL. The supported question requires network access to download model files on first use.
 
 ### Hosted app
+
+The [Review 3 merge deployed successfully](https://github.com/Sathvik-Alla/is373-rag-research/actions/runs/47575521705). Sathvik’s portrait phone screenshot shows the research homepage and its guide and source-trace links. The answer checks below were run in a desktop browser.
 
 - “What HTTP status code does a signed-in member receive when requesting GET /api/admin?” generated **HTTP 403** using **AR-01-v1-01**. The [citation target](https://sathvik-alla.github.io/is373-rag-research/sources.html#ar-01) contains the same claim and distinguishes signed-out visitors (401) from administrators (200).
 - “How much does the annual billing plan cost?” matched no passage and generation was skipped.
