@@ -43,10 +43,11 @@ Use Node.js 22 and Python 3. Run `npm ci`, `npm run build`, `node check-release.
 ### Local checks
 
 - Two independent production builds emitted identical version 1 indexes with five unique chunks. Both passed the release assertions. The baseline also held five rows after two loads.
+- Fetched the built index from a local static HTTP server, stopped that process, started a new process, and fetched it again. The two HTTP responses contained identical version 1 indexes with five chunks.
 - The release script checked that all five indexed IDs have citation anchors and a version 1 permission entry for original demo text. The manifest credits the Studio 2 origins. The guide and its notes are public. The 401/403/200 distinctions describe the Studio 2 app in the cited evidence.
 
 ### Automated checks (CI)
 
-The [Review checks workflow](.github/workflows/checks.yml) builds the site and runs both checks on the Review 3 branch. See [GitHub Actions](https://github.com/Sathvik-Alla/is373-rag-research/actions) for remote results. Browser model generation was checked separately on the hosted app.
+The [Review checks workflow](.github/workflows/checks.yml) builds the site and runs both checks on the Review 3 branch. The [GitHub Actions run](https://github.com/Sathvik-Alla/is373-rag-research/actions/runs/47573310138) passed on commit `18a3ebd`. Browser model generation was checked separately on the hosted app.
 
 The app uses keyword overlap and supplies one passage to the model. A paraphrase or multi-source question can fail, and a generated answer can misread its passage. Sathvik supplied the project context and prior Studio 2 observations. Codex implemented the release checks and ran the observed checks.
