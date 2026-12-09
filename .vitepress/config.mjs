@@ -40,6 +40,7 @@ const groups = [
     "Evaluation and checks",
     [
       "Planned evaluation",
+      "Review 4 diagnostic evaluation",
       "RAG actual checks",
       "Plan rubric review"
     ]

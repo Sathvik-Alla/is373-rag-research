@@ -97,6 +97,20 @@ Signup requires at least 15 characters in the password. Logout revokes the sessi
 4. From a signed-out browser, confirm read-only question access and server-side denial of import. Burst past the request limit and check that excess requests receive 429.
 5. After deployment and restart, confirm data persists and run Q1 again. Record the deployed revision, ranked IDs, answer, citation, latency and result.
 
+### Review 4 diagnostic evaluation
+
+#### RAG observed issue
+
+**Observed issue, December 8, 2026.** In the hosted Codex audit, “What does GET /api/admin return for a signed-in member?” retrieved AR-01-v1-01, which says HTTP 403, but displayed the excerpt `a).` The more specific status-code wording returned HTTP 403. “How much does the annual billing plan cost?” showed a no-match message.
+
+#### RAG technical retry
+
+**Fix and technical retry.** The answer filter now rejects excerpts made entirely of retrieval stop words, including the recorded fragment. The current passage stays visible when an excerpt is rejected. The production build, Python baseline, and release assertions passed. With the original question wording, the release check retrieved AR-01-v1-01 and rejected the saved model output `a).` It still accepted HTTP 403 and found no passage for the billing question. This filter checks wording and can accept an excerpt that answers a different question.
+
+[Fix commit](https://github.com/Sathvik-Alla/is373-rag-research/commit/84b129330fe6e3cb4f265c78c32c998aa9bba4d7) · [Release assertions](https://github.com/Sathvik-Alla/is373-rag-research/blob/main/check-release.mjs)
+
+**Classmate observation and retry pending.**
+
 ### RAG actual checks
 
 On November 16, 2026, Codex ran [the reproducible baseline script](check_baseline.py) with Python and SQLite 3.50.4. It read the five manifest notes from this file and loaded them twice into an in-memory FTS5 table, replacing rows by document ID. The row-count assertion and five query assertions passed.

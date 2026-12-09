@@ -60,6 +60,8 @@ The app uses keyword overlap and supplies one passage to the model. A paraphrase
 
 ## Review 4 Improve
 
+[Review 4 audit issue, fix, and technical retry](https://sathvik-alla.github.io/is373-rag-research/evaluation.html#review-4-diagnostic-evaluation)
+
 [Hosted app](https://sathvik-alla.github.io/is373-rag-research/app.html) · [Repository](https://github.com/Sathvik-Alla/is373-rag-research) · [Source manifest](research.md#source-manifest) · [Evaluation](research.md#rag-actual-checks) · [Release check](check-release.mjs) · [Issues](https://github.com/Sathvik-Alla/is373-rag-research/issues)
 
 The Build check above recorded that “What does GET /api/admin return for a signed-in member?” retrieved AR-01-v1-01 and generated “a syncing tool.” Review 4 asks the model for a short excerpt and shows its output only if its words appear together in the retrieved passage, ignoring capitalization and punctuation. A rejected answer leaves the passage visible. Rewording the demo question helped the original example but did not protect other readers' questions. The excerpt check can still accept a phrase that answers a different part of the question, such as another status code in the same passage.
@@ -71,4 +73,4 @@ The Build check above recorded that “What does GET /api/admin return for a sig
 1. “What does GET /api/admin return for a signed-in member?”
 2. “How much does the annual billing plan cost?”
 
-For each run, record the version, retrieved chunk ID or absence, displayed answer/status, and what the classmate understood from it. Add the peer issue, fix link, and repeated result here. Verify the hosted app once Review 4 is deployed.
+For each run, record the version, retrieved chunk ID or absence, displayed answer/status, and what the classmate understood from it. Add the peer issue, fix link, and repeated result here.
