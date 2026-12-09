@@ -109,6 +109,8 @@ Signup requires at least 15 characters in the password. Logout revokes the sessi
 
 [Fix commit](https://github.com/Sathvik-Alla/is373-rag-research/commit/84b129330fe6e3cb4f265c78c32c998aa9bba4d7) · [Release assertions](https://github.com/Sathvik-Alla/is373-rag-research/blob/main/check-release.mjs)
 
+**Hosted technical retry, December 8, 2026.** With the original wording, the deployed app showed AR-01-v1-01 and its HTTP 403 passage. It reported that it could not verify an answer excerpt. Repeating the annual billing question still produced the no-match message.
+
 **Classmate observation and retry pending.**
 
 ### RAG actual checks
