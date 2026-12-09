@@ -120,7 +120,7 @@ Jakai Fenner reported these first-pass results on Discord:
 
 The follow-up labels the source passage and tells readers to look for the role or action from their question when there is no verified excerpt. The build and release assertions passed. [Follow-up fix](https://github.com/Sathvik-Alla/is373-rag-research/commit/2346fd372dd775c6addedbf2207723713900a25c)
 
-**Classmate retry pending.** Repeat both exact questions and record which source and answer or status Jakai sees. Ask him to identify the signed-in member’s result on its own.
+**Classmate retry details pending.** Jakai confirmed that he tried both updated sites. His follow-up described the portfolio result. The source and answer or status he saw for each RAG question are still pending.
 
 ### RAG actual checks
 
