@@ -120,7 +120,7 @@ Jakai Fenner reported these first-pass results on Discord:
 
 The follow-up labels the source passage and tells readers to look for the role or action from their question when there is no verified excerpt. The build and release assertions passed. [Follow-up fix](https://github.com/Sathvik-Alla/is373-rag-research/commit/2346fd372dd775c6addedbf2207723713900a25c)
 
-**Classmate retry details pending.** Jakai confirmed that he tried both updated sites. His follow-up described the portfolio result. The source and answer or status he saw for each RAG question are still pending.
+**Classmate retry, partial result.** In a follow-up Discord message, Jakai reported seeing “I couldn’t find an answer in the imported notes. No passage matched enough question terms.” The app displays that status when retrieval returns no passage. His message did not identify which question produced it or report the other question’s result. This is the expected result for the billing question. For the signed-in member question, it would be a retrieval miss because AR-01 covers that case.
 
 ### RAG actual checks
 
