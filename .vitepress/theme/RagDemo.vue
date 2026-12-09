@@ -35,7 +35,7 @@ async function ask() {
     }
     const result = await generate(buildPrompt(query, match.text), { max_new_tokens: 48, do_sample: false })
     answer.value = findAnswerExcerpt(result[0]?.generated_text ?? '', match.text)
-    status.value = answer.value ? '' : 'No answer excerpt was verified. You can review the retrieved passage below.'
+    status.value = answer.value ? '' : 'I retrieved a passage but could not verify an answer excerpt. You can review the source below.'
   } catch (error) {
     status.value = 'The demo could not finish. ' + error.message
   } finally {

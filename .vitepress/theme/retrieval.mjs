@@ -31,6 +31,6 @@ export function findAnswerExcerpt(output, passage) {
   const normalize = value => value.toLowerCase().match(/[a-z0-9]+/g)?.join(' ') ?? ''
   const excerpt = output.trim()
   const words = normalize(excerpt)
-  if (!words || words === 'unknown') return ''
+  if (!words || words === 'unknown' || terms(excerpt).size === 0) return ''
   return ` ${normalize(passage)} `.includes(` ${words} `) ? excerpt : ''
 }
