@@ -1,7 +1,7 @@
 name: Review checks
 on:
   push:
-    branches: [codex/review-3-checked-release]
+    branches: [main, 'codex/**']
   pull_request:
 permissions:
   contents: read

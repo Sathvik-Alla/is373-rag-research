@@ -74,3 +74,8 @@ The Build check above recorded that “What does GET /api/admin return for a sig
 2. “How much does the annual billing plan cost?”
 
 For each run, record the version, retrieved chunk ID or absence, displayed answer/status, and what the classmate understood from it. Add the peer issue, fix link, and repeated result here.
+
+
+## Final Products
+
+[Final submission page](https://sathvik-alla.github.io/is373-career-research/final-products.html) · [Portfolio article](https://sathvik-alla.github.io/is373-career-research/portfolio-article.html) · [RAG article](https://sathvik-alla.github.io/is373-career-research/rag-article.html). These new pages become public after the final-products changes merge and deploy. Peer-authored GitHub issue links and a fresh live model demonstration remain outstanding. The RAG release uses keyword retrieval, not vector or graph storage.
