@@ -111,7 +111,16 @@ Signup requires at least 15 characters in the password. Logout revokes the sessi
 
 **Hosted technical retry, December 8, 2026.** With the original wording, the deployed app showed AR-01-v1-01 and its HTTP 403 passage. It reported that it could not verify an answer excerpt. Repeating the annual billing question still produced the no-match message.
 
-**Classmate observation and retry pending.**
+#### RAG classmate review
+
+Jakai Fenner reported these first-pass results on Discord:
+
+- For the question about a signed-in member requesting GET /api/admin, he reported the three cases from the source passage: member HTTP 403, signed-out visitor HTTP 401, and administrator HTTP 200. Those details match AR-01. His reply did not specify the displayed chunk ID or whether the app showed a separate answer excerpt.
+- For the annual billing price question, he reported that the app could not find an answer in the imported notes and that no passage matched enough terms.
+
+The follow-up labels the source passage and tells readers to look for the role or action from their question when there is no verified excerpt. The build and release assertions passed. [Follow-up fix](https://github.com/Sathvik-Alla/is373-rag-research/commit/2346fd372dd775c6addedbf2207723713900a25c)
+
+**Classmate retry pending.** Repeat both exact questions and record which source and answer or status Jakai sees. Ask him to identify the signed-in member’s result on its own.
 
 ### RAG actual checks
 
