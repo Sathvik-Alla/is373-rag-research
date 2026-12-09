@@ -50,13 +50,13 @@ async function ask() {
     <input id="rag-question" v-model="question" :disabled="busy" maxlength="300" required>
     <button type="submit" :disabled="busy">Ask the guide</button>
   </form>
-  <p role="status">{{ status }}</p>
-  <section v-if="hit">
+  <p class="rag-status" role="status">{{ status }}</p>
+  <section v-if="hit" class="rag-result">
     <h2>Retrieved passage</h2>
-    <p><a :href="withBase('/sources.html#' + hit.id.toLowerCase())">{{ hit.id }}</a> · Stored chunk {{ hit.chunkId }} · {{ hit.score }} matching terms</p>
+    <p><a :href="withBase('/sources.html#' + hit.id.toLowerCase())">{{ hit.id }}</a> · Stored chunk <code>{{ hit.chunkId }}</code> · {{ hit.score }} matching terms</p>
     <blockquote>{{ hit.text }}</blockquote>
   </section>
-  <section v-if="answer">
+  <section v-if="answer" class="rag-result rag-answer">
     <h2>Answer excerpt</h2>
     <p>{{ answer }}</p>
     <p>FLAN-T5 Small selected this excerpt. Check whether it answers your question.</p>
@@ -64,9 +64,35 @@ async function ask() {
 </template>
 
 <style scoped>
-.rag-form { display: grid; gap: .75rem; margin: 1rem 0; }
-.rag-form label { font-weight: 600; }
-.rag-form input { border: 1px solid var(--vp-c-divider); border-radius: 6px; padding: .65rem; background: var(--vp-c-bg-soft); }
-.rag-form button { justify-self: start; border-radius: 6px; background: var(--vp-c-brand-1); color: var(--vp-c-bg); padding: .5rem 1rem; font-weight: 600; }
+.rag-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .75rem;
+  margin-block: 1.75rem 1rem;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  background: #151f38;
+  color: #f1edff;
+  border-radius: 1.25rem;
+}
+
+.rag-form label { grid-column: 1 / -1; font-weight: 600; }
+.rag-form input { min-width: 0; border: 1px solid #9b8db8; border-radius: .5rem; padding: .65rem; background: #222d49; color: inherit; }
+.rag-form button { justify-self: start; border-radius: 999px; background: #dfccff; color: #20143c; padding: .5rem 1rem; font-weight: 700; }
+.rag-form :is(input, button):focus-visible { outline: 2px solid #f1edff; outline-offset: 3px; }
 .rag-form button:disabled { opacity: .65; }
+.rag-status:empty { margin: 0; }
+.rag-result {
+  margin-block: 1rem;
+  padding: 1rem 1.25rem;
+  background: #eae4f8;
+  border-inline-start: 3px solid #7860a9;
+  border-radius: .25rem .75rem .75rem .25rem;
+}
+.dark .rag-result { background: #2c2344; border-inline-start-color: #b79bea; }
+.rag-result h2 { margin: 0; padding: 0; border: 0; font-size: 1.25rem; }
+.rag-answer > p:first-of-type { font-size: 1.2rem; font-weight: 700; }
+
+@media (max-width: 600px) {
+  .rag-form { grid-template-columns: minmax(0, 1fr); }
+}
 </style>

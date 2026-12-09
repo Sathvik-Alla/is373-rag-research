@@ -15,6 +15,24 @@
 }
 .dark { --vp-c-bg: #17231c; --vp-c-bg-alt: #1e2d23; --vp-c-bg-soft: #243529; --vp-c-text-1: #eef3e8; --vp-c-text-2: #becfba; --vp-c-divider: #3c5040; --vp-c-brand-1: #b5d59a; }
 .VPNavBar { border-bottom: 1px solid var(--vp-c-divider); }
+.research-home .research-hero {
+  margin-block: 2rem;
+  padding: clamp(1.5rem, 5vw, 4rem);
+  background: radial-gradient(circle at 78% 20%, #302955, #151f38 65%);
+  color: #f1edff;
+  border-radius: 1.5rem;
+}
+
+.research-home .research-hero h1 span,
+.research-home .research-hero .hero-description,
+.research-home .research-hero .scope-note { color: #d9d1fb; }
+
+.research-home .research-hero .hero-actions a { color: #ede5ff; }
+.research-home .research-hero .hero-actions .primary-link {
+  color: #20143c;
+  background: #dfccff;
+  border-radius: 999px;
+}
 .VPNavBarTitle .title, h1, h2, h3 { font-family: 'Manrope', sans-serif; }
 .VPNavBarTitle .title { font-weight: 800; }
 .research-home { max-width: 1280px; padding: 0 48px 64px; margin: auto; }
