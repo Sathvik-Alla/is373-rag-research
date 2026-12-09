@@ -68,7 +68,7 @@ The Build check above recorded that “What does GET /api/admin return for a sig
 
 **Local check, December 8, 2026.** The production build, release check, and Python baseline passed. With the original question wording, the release check retrieved AR-01-v1-01 and rejected the previously recorded model output. It accepted “HTTP 403,” rejected “HTTP 40” and “Unknown.,” and verified that the billing question retrieves no passage. This check supplied the recorded model text as an input. Sathvik supplied prior Studio 2 project context and Codex implemented and checked the change.
 
-**Classmate review.** Jakai Fenner reported the status codes in AR-01 and the billing no-match message on his first pass. On the retry he reported the no-match message without naming the question that produced it. The [evaluation](https://sathvik-alla.github.io/is373-rag-research/evaluation.html#rag-classmate-review) records what he reported and links the follow-up change. The two test questions are:
+**Classmate review.** Jakai Fenner reported the status codes in AR-01 and the billing no-match message on his first pass. On the retry he identified AR-01-v1-01 and six matching terms for the signed-in member question and confirmed no match for the billing question. The [evaluation](https://sathvik-alla.github.io/is373-rag-research/evaluation.html#rag-classmate-review) records both results and links the follow-up change. The two test questions are:
 
 1. “What does GET /api/admin return for a signed-in member?”
 2. “How much does the annual billing plan cost?”

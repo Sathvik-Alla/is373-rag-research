@@ -120,7 +120,14 @@ Jakai Fenner reported these first-pass results on Discord:
 
 The follow-up labels the source passage and tells readers to look for the role or action from their question when there is no verified excerpt. The build and release assertions passed. [Follow-up fix](https://github.com/Sathvik-Alla/is373-rag-research/commit/2346fd372dd775c6addedbf2207723713900a25c)
 
-**Classmate retry, partial result.** In a follow-up Discord message, Jakai reported seeing “I couldn’t find an answer in the imported notes. No passage matched enough question terms.” The app displays that status when retrieval returns no passage. His message did not identify which question produced it or report the other question’s result. This is the expected result for the billing question. For the signed-in member question, it would be a retrieval miss because AR-01 covers that case.
+**Classmate retry.** Jakai clarified his results after trying the updated app:
+
+| Question | What Jakai saw on the retry |
+| --- | --- |
+| What does GET /api/admin return for a signed-in member? | Source AR-01, stored chunk AR-01-v1-01, with six matching terms. The passage gives HTTP 403 for a signed-in member, HTTP 401 for a signed-out visitor, and HTTP 200 for an administrator. |
+| How much does the annual billing plan cost? | The app reported that it could not find an answer in the imported notes and that no passage matched enough terms. |
+
+The retry confirmed that Jakai could identify the source and retrieve the expected result for each question. The HTTP status codes in his report came from the source passage.
 
 ### RAG actual checks
 
