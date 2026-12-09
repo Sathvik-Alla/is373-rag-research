@@ -35,7 +35,7 @@ async function ask() {
     }
     const result = await generate(buildPrompt(query, match.text), { max_new_tokens: 48, do_sample: false })
     answer.value = findAnswerExcerpt(result[0]?.generated_text ?? '', match.text)
-    status.value = answer.value ? '' : 'I retrieved a passage but could not verify an answer excerpt. You can review the source below.'
+    status.value = answer.value ? '' : 'No verified answer excerpt. In the source passage below, look for the account role or action in your question.'
   } catch (error) {
     status.value = 'The demo could not finish. ' + error.message
   } finally {
@@ -52,7 +52,7 @@ async function ask() {
   </form>
   <p class="rag-status" role="status">{{ status }}</p>
   <section v-if="hit" class="rag-result">
-    <h2>Retrieved passage</h2>
+    <h2>Source passage</h2>
     <p><a :href="withBase('/sources.html#' + hit.id.toLowerCase())">{{ hit.id }}</a> · Stored chunk <code>{{ hit.chunkId }}</code> · {{ hit.score }} matching terms</p>
     <blockquote>{{ hit.text }}</blockquote>
   </section>
