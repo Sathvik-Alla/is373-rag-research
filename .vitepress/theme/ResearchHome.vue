@@ -41,7 +41,7 @@ const mapNodes = computed(() => isCareer.value ? [
         <a class="primary-link" :href="isCareer ? '#explore' : pageUrl('/app')">{{ isCareer ? 'Explore the research' : 'Ask the guide' }}</a>
         <a :href="pageUrl(isCareer ? '/employers' : '/architecture')">{{ isCareer ? 'Read employer sources' : 'Follow the source trace' }}</a>
       </div>
-      <p class="scope-note">{{ isCareer ? 'Three employer examples · Two career directions · Plan stage' : 'Five source notes · Review 2 Build' }}</p>
+      <p class="scope-note">{{ isCareer ? 'Three employer examples · Two career directions · Plan stage' : 'Five versioned source notes' }}</p>
     </div>
     <div class="evidence-map" :aria-label="isCareer ? 'Research connections' : 'Proposed source-to-answer process'">
       <p class="map-title">{{ isCareer ? 'From responsibility to evidence' : 'From content to a supported answer' }}</p>

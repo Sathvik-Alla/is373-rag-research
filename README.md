@@ -57,3 +57,18 @@ The [Review 3 merge deployed successfully](https://github.com/Sathvik-Alla/is373
 The [Review checks workflow](.github/workflows/checks.yml) builds the site and runs both checks on the Review 3 branch. The [GitHub Actions run](https://github.com/Sathvik-Alla/is373-rag-research/actions/runs/47573310138) passed on commit `18a3ebd`. Browser model generation was checked separately on the hosted app.
 
 The app uses keyword overlap and supplies one passage to the model. A paraphrase or multi-source question can fail, and a generated answer can misread its passage. Sathvik supplied the project context and prior Studio 2 observations. Codex implemented the release checks and ran the observed checks.
+
+## Review 4 Improve
+
+[Hosted app](https://sathvik-alla.github.io/is373-rag-research/app.html) · [Repository](https://github.com/Sathvik-Alla/is373-rag-research) · [Source manifest](research.md#source-manifest) · [Evaluation](research.md#rag-actual-checks) · [Release check](check-release.mjs) · [Issues](https://github.com/Sathvik-Alla/is373-rag-research/issues)
+
+The Build check above recorded that “What does GET /api/admin return for a signed-in member?” retrieved AR-01-v1-01 and generated “a syncing tool.” Review 4 asks the model for a short excerpt and shows its output only if its words appear together in the retrieved passage, ignoring capitalization and punctuation. A rejected answer leaves the passage visible. Rewording the demo question helped the original example but did not protect other readers' questions. The excerpt check can still accept a phrase that answers a different part of the question, such as another status code in the same passage.
+
+**Local check, December 8, 2026.** The production build, release check, and Python baseline passed. With the original question wording, the release check retrieved AR-01-v1-01 and rejected the previously recorded model output. It accepted “HTTP 403,” rejected “HTTP 40” and “Unknown.,” and verified that the billing question retrieves no passage. This check supplied the recorded model text as an input. Sathvik supplied prior Studio 2 project context and Codex implemented and checked the change.
+
+**Classmate test pending.** Ask the classmate to enter both questions in the Review 3 app, then use the same wording on the Review 4 preview after the fix:
+
+1. “What does GET /api/admin return for a signed-in member?”
+2. “How much does the annual billing plan cost?”
+
+For each run, record the version, retrieved chunk ID or absence, displayed answer/status, and what the classmate understood from it. Add the peer issue, fix link, and repeated result here. Verify the hosted app once Review 4 is deployed.

@@ -19,6 +19,6 @@ The build imports the five original demo notes in the [source manifest](sources.
 
 ## Build scope
 
-This first version uses keyword overlap and one passage per answer. Paraphrases can miss relevant notes, and questions requiring multiple sources are unfinished. The model can misread a passage, so verify its answer against the displayed source.
+The guide uses keyword overlap and one passage per answer. It shows the model’s answer only when the words appear together in the retrieved passage. If the model output fails that check, the app keeps the passage visible for inspection. Matching text can still answer the wrong part of a question. Paraphrases can miss relevant notes, and questions requiring multiple sources are outside this version’s scope.
 
 [Technical research](research.md) · [Evaluation and baseline](evaluation.md) · [Repository](https://github.com/Sathvik-Alla/is373-rag-research)
