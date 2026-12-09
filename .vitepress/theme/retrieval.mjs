@@ -23,6 +23,14 @@ export function retrieve(question, notes) {
 }
 
 export function buildPrompt(question, passage) {
-  return 'Answer the question using only the context. Give a short answer. If the context does not answer, say unknown.\n'
+  return 'Copy the shortest phrase from the context that answers the question. If the context does not answer, say unknown.\n'
     + 'Context: ' + passage + '\nQuestion: ' + question + '\nAnswer:'
+}
+
+export function findAnswerExcerpt(output, passage) {
+  const normalize = value => value.toLowerCase().match(/[a-z0-9]+/g)?.join(' ') ?? ''
+  const excerpt = output.trim()
+  const words = normalize(excerpt)
+  if (!words || words === 'unknown') return ''
+  return ` ${normalize(passage)} `.includes(` ${words} `) ? excerpt : ''
 }

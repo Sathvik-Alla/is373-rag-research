@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import { withBase } from 'vitepress'
-import { buildPrompt, retrieve } from './retrieval.mjs'
+import { buildPrompt, findAnswerExcerpt, retrieve } from './retrieval.mjs'
 
 const question = ref('What HTTP status code does a signed-in member receive when requesting GET /api/admin?')
 const status = ref('')
@@ -23,7 +23,7 @@ async function ask() {
     const index = await response.json()
     const match = retrieve(query, index.notes)
     if (!match) {
-      status.value = 'No passage matched enough question terms. No answer was generated.'
+      status.value = 'I couldn’t find an answer in the imported notes. No passage matched enough question terms.'
       return
     }
     hit.value = match
@@ -34,8 +34,8 @@ async function ask() {
       generate = await pipeline('text2text-generation', 'Xenova/flan-t5-small', { dtype: 'q8', device: 'wasm' })
     }
     const result = await generate(buildPrompt(query, match.text), { max_new_tokens: 48, do_sample: false })
-    answer.value = result[0]?.generated_text?.trim() || ''
-    status.value = answer.value ? '' : 'The model returned an empty answer.'
+    answer.value = findAnswerExcerpt(result[0]?.generated_text ?? '', match.text)
+    status.value = answer.value ? '' : 'No answer excerpt was verified. You can review the retrieved passage below.'
   } catch (error) {
     status.value = 'The demo could not finish. ' + error.message
   } finally {
@@ -57,9 +57,9 @@ async function ask() {
     <blockquote>{{ hit.text }}</blockquote>
   </section>
   <section v-if="answer">
-    <h2>Model-generated answer</h2>
+    <h2>Answer excerpt</h2>
     <p>{{ answer }}</p>
-    <p>FLAN-T5 Small · Compare the answer with the passage above.</p>
+    <p>FLAN-T5 Small selected this excerpt. Check whether it answers your question.</p>
   </section>
 </template>
 

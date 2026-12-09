@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { importNotes, retrieve } from './.vitepress/theme/retrieval.mjs'
+import { findAnswerExcerpt, importNotes, retrieve } from './.vitepress/theme/retrieval.mjs'
 
 const source = readFileSync(new URL('./research.md', import.meta.url), 'utf8')
 const dist = new URL('./.vitepress/dist/', import.meta.url)
@@ -23,6 +23,12 @@ for (const note of index.notes) {
 const supported = retrieve('What HTTP status code does a signed-in member receive when requesting GET /api/admin?', index.notes)
 assert.equal(supported?.chunkId, 'AR-01-v1-01')
 assert.match(supported.text, /signed-in member.*HTTP 403/)
+const earlierWording = retrieve('What does GET /api/admin return for a signed-in member?', index.notes)
+assert.equal(earlierWording?.chunkId, supported.chunkId)
+assert.equal(findAnswerExcerpt('a syncing tool', earlierWording.text), '')
+assert.equal(findAnswerExcerpt('HTTP 403', supported.text), 'HTTP 403')
+assert.equal(findAnswerExcerpt('HTTP 40', supported.text), '')
+assert.equal(findAnswerExcerpt('Unknown.', supported.text), '')
 assert.equal(retrieve('How much does the annual billing plan cost?', index.notes), undefined)
 
-console.log('Passed: five unique chunks, repeat import, permission rows, citation anchors, supported retrieval, and no-match retrieval.')
+console.log('Passed: five unique chunks, repeat import, permission rows, citation anchors, supported retrieval, no-match retrieval, and answer excerpt validation.')
