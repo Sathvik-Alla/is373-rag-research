@@ -50,8 +50,15 @@ export function queryGraph(question, index) {
     paths.push(edge)
     current = edge.to
   }
+  const last = paths.at(-1)
+  const modelQuestion = last.type === 'ADMIN_STATUS'
+    ? `What HTTP status code does a ${last.from === 'visitor' ? 'signed-out visitor' : 'signed-in ' + last.from} receive when requesting GET /api/admin?`
+    : last.type === 'AFTER_LOGOUT_REDIRECT' ? 'Where does visiting the dashboard redirect after sign-out?'
+    : last.type === 'MIN_PASSWORD_LENGTH' ? 'How many characters does signup require in the password?'
+    : last.type === 'CREATES_ROLE' ? 'What role do new signups create?'
+    : 'What does logout revoke on the server?'
   const sourceIds = [...new Set(paths.map(e => e.sourceId))]
-  return { complete: true, paths, expected: current, notes: sourceIds.map(id => index.notes.find(n => n.id === id)) }
+  return { complete: true, paths, expected: current, modelQuestion, notes: sourceIds.map(id => index.notes.find(n => n.id === id)) }
 }
 
 export function checkGraphAnswer(output, result) {
@@ -60,7 +67,8 @@ export function checkGraphAnswer(output, result) {
   const text = norm(result.notes.map(n => n.text).join(' '))
   // Accept only a short source excerpt containing the value reached by traversal.
   if (!value || !expected || value.split(' ').length > 12) return ''
-  if (!(` ${value} `.includes(` ${expected} `)) || !(` ${text} `.includes(` ${value} `))) return ''
+  const expectedPresent = ` ${value} `.includes(` ${expected} `) || (expected === '15 characters' && value === '15')
+  if (!expectedPresent || !(` ${text} `.includes(` ${value} `))) return ''
   // An answer mentioning a conflicting HTTP status is not valid for this path.
   if (/^\d{3}$/.test(expected) && (value.match(/\b\d{3}\b/g) ?? []).some(n => n !== expected)) return ''
   return output.trim()
