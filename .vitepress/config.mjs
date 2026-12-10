@@ -77,6 +77,7 @@ write('index', readFileSync(new URL('../site-home.md', import.meta.url), 'utf8')
 write('release', readFileSync(new URL('../release-page.md', import.meta.url), 'utf8'))
 write('app', readFileSync(new URL('../app-page.md', import.meta.url), 'utf8'))
 mkdirSync(new URL('public/', folder), { recursive: true })
+writeFileSync(new URL('public/live-checks.json', folder), readFileSync(new URL('../live-checks.json', import.meta.url)))
 writeFileSync(new URL('public/rag-index.json', folder), JSON.stringify({
   source: 'research.md#source-manifest',
   version: 2,
@@ -98,7 +99,7 @@ const pages = [{ text: 'Current release', link: '/release' }, { text: 'Ask the g
 
 export default defineConfig({
   title: 'RAG Research',
-  description: "Sathvik Alla · The Animated Realms Access Guide is a plan for answering account and permission questions from five versioned notes.",
+  description: "Sathvik Alla · The Animated Realms Access Guide uses source-backed graph retrieval and browser inference for five versioned account notes.",
   base: '/is373-rag-research/',
   srcDir: fileURLToPath(folder),
   outDir: '.vitepress/dist',

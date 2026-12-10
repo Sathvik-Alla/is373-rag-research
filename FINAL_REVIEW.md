@@ -1,19 +1,13 @@
-# Final Products review — December 9, 2026
+# Final Products current review
 
-Links the app to the final project article and submission page, adds the supported/unsupported demo sequence and explicitly states retrieval and excerpt limits. Runs checks on main and codex branches.
+The final portfolio links its portfolio and individual RAG articles, live apps and code. IS117 Project4 and IS373 Studio 2 are separate projects. Linux group contributions link the Review 3 checked-release record.
 
-Validation: VitePress build, node check-release.mjs and python check_baseline.py passed. Existing model outputs and classmate responses remain dated evidence; no new live generation or peer test is claimed.
+The individual RAG now uses source-backed property-graph traversal persisted in browser IndexedDB (custom graph implementation, not Neo4j). The same five development cases cover expected evidence in 5/5 graph cases versus 3/5 keyword cases. Missing-source, changed-version, source-change and conflicting-output tests passed. CI and production builds passed.
 
-Depends on the companion portfolio final-products changes being merged and deployed. Missing peer-authored issue links and vector/graph scope remain documented limitations.
+[Current release and technical observations](https://sathvik-alla.github.io/is373-rag-research/release.html) distinguish source retrieval from model generation. Direct member and graph-resolved downgrade examples generated HTTP 403. Two other tested model outputs were withheld as incorrect; billing skipped generation. The release record preserves these limits.
 
-## Proposed pull request
+[Portfolio peer issue #6](https://github.com/Sathvik-Alla/is373-career-research/issues/6) and [RAG peer issue #5](https://github.com/Sathvik-Alla/is373-rag-research/issues/5) document earlier Discord feedback, actual fixes and reported retries. Latest-version confirmation from Jakai is pending. Automated checks are not human approval.
 
-Link the RAG demo to final project evidence and broaden branch checks
+[Final submission page](https://sathvik-alla.github.io/is373-career-research/final-products.html) · [Demo rehearsal guide](https://sathvik-alla.github.io/is373-career-research/demo-guide.html).
 
-Base: main
-
-Head: codex/final-products
-
-## Publishing status
-
-GitHub access was reauthorized on December 9. Final changes are being published on codex/final-products for review before deployment.
+Pending: Sathvik's timed spoken rehearsal, latest peer follow-up when available, in-class demo and final Canvas submission. Nothing in this record asserts that those human/submission steps are completed.

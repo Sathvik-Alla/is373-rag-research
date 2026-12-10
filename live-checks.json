@@ -1,0 +1,57 @@
+{
+  "checked_date_utc": "2026-12-10",
+  "checked_date_eastern": "2026-12-09",
+  "observer": "Codex browser walkthrough",
+  "initial_merge": "3576d4e33a8d9789999ecf1105666707a2e62512",
+  "followup_merge": "b2938771128928a059e5ae14344cc9db7ea32cbd",
+  "storage": {
+    "notes": 5,
+    "nodes": 12,
+    "edges": 8,
+    "reuse_after_reload": true
+  },
+  "results": [
+    {
+      "question": "direct member GET /api/admin status",
+      "sources": [
+        "AR-01"
+      ],
+      "model_output": "HTTP 403.",
+      "displayed": true
+    },
+    {
+      "question": "administrator becomes member, next protected request",
+      "sources": [
+        "AR-04",
+        "AR-01"
+      ],
+      "normalized_model_question": "What HTTP status code does a signed-in member receive when requesting GET /api/admin?",
+      "model_output": "HTTP 403.",
+      "displayed": true
+    },
+    {
+      "question": "ended session, reopen private area",
+      "sources": [
+        "AR-02"
+      ],
+      "graph_value": "sign-in",
+      "model_output": "a).",
+      "displayed": false
+    },
+    {
+      "question": "minimum signup password length",
+      "sources": [
+        "AR-05"
+      ],
+      "graph_value": "15 characters",
+      "model_output": "0",
+      "displayed": false
+    },
+    {
+      "question": "annual billing price",
+      "sources": [],
+      "generation_skipped": true
+    }
+  ],
+  "latest_human_peer_retest": "pending"
+}
