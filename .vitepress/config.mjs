@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitepress'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
+import { buildGraph } from './theme/graph.mjs'
 import { importNotes } from './theme/retrieval.mjs'
 
 const repository = 'https://github.com/Sathvik-Alla/is373-rag-research'
@@ -73,24 +74,26 @@ function renderLinks(markdown, page) {
 mkdirSync(folder, { recursive: true })
 const write = (name, content) => writeFileSync(new URL(`${name}.md`, folder), content)
 write('index', readFileSync(new URL('../site-home.md', import.meta.url), 'utf8'))
+write('release', readFileSync(new URL('../release-page.md', import.meta.url), 'utf8'))
 write('app', readFileSync(new URL('../app-page.md', import.meta.url), 'utf8'))
 mkdirSync(new URL('public/', folder), { recursive: true })
 writeFileSync(new URL('public/rag-index.json', folder), JSON.stringify({
   source: 'research.md#source-manifest',
-  version: 1,
+  version: 2,
   notes: importNotes(source),
+  graph: buildGraph(importNotes(source)),
 }, null, 2) + '\n')
 const overview = source.split(/\r?\n### /, 1)[0].replace(/^# .+/, '# Overview')
-write('overview', renderLinks(overview, 'overview') + '\n\n[Combined Individual Plan](https://github.com/Sathvik-Alla/is373-career-research/blob/main/PROJECT_RECORD.md)\n')
+write('overview', '> Archived Plan overview. See the [current graph release](release.md).\n\n' + renderLinks(overview, 'overview') + '\n\n[Combined Individual Plan](https://github.com/Sathvik-Alla/is373-career-research/blob/main/PROJECT_RECORD.md)\n')
 for (const [page, title, headings] of groups) {
   const body = headings.map(heading => {
     if (!sections.has(heading)) throw new Error(`Missing research section: ${heading}`)
     return `## ${heading}\n\n${sections.get(heading).replace(/^#### /gm, '### ')}`
   }).join('\n\n')
-  write(page, `# ${title}\n\n${renderLinks(body, page)}\n`)
+  write(page, `# ${title}\n\n> Historical research and checkpoint evidence. Planned/unrun wording below belongs to its original stage. See the [current graph release](release.md) for implemented behavior and current checks.\n\n${renderLinks(body, page)}\n`)
 }
 
-const pages = [{ text: 'Ask the guide', link: '/app' }, { text: 'Overview', link: '/overview' },
+const pages = [{ text: 'Current release', link: '/release' }, { text: 'Ask the guide', link: '/app' }, { text: 'Overview', link: '/overview' },
   ...groups.map(([page, title]) => ({ text: title, link: '/' + page }))]
 
 export default defineConfig({

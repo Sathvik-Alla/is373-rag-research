@@ -1,5 +1,7 @@
 # IS373 RAG Research
 
+> Current final status: [graph release](https://sathvik-alla.github.io/is373-rag-research/release.html), [final articles](https://sathvik-alla.github.io/is373-career-research/final-products.html), [portfolio peer issue #6](https://github.com/Sathvik-Alla/is373-career-research/issues/6), [RAG peer issue #5](https://github.com/Sathvik-Alla/is373-rag-research/issues/5). Earlier checkpoint descriptions below are historical. The latest graph-version human retest is pending.
+
 Plan for a small access guide with traceable answers. Run the isolated keyword check with `python check_baseline.py` from this directory.
 
 The VitePress site organizes the plan into technical research, retrieval comparison, architecture, sources, and evaluation. Its pages are generated from `research.md`, which also supplies the baseline fixtures.
@@ -78,4 +80,4 @@ For each run, record the version, retrieved chunk ID or absence, displayed answe
 
 ## Final Products
 
-[Final submission page](https://sathvik-alla.github.io/is373-career-research/final-products.html) · [Portfolio article](https://sathvik-alla.github.io/is373-career-research/portfolio-article.html) · [RAG article](https://sathvik-alla.github.io/is373-career-research/rag-article.html). These new pages become public after the final-products changes merge and deploy. Peer-authored GitHub issue links and a fresh live model demonstration remain outstanding. The RAG release uses keyword retrieval, not vector or graph storage.
+[Final submission page](https://sathvik-alla.github.io/is373-career-research/final-products.html) · [Portfolio article](https://sathvik-alla.github.io/is373-career-research/portfolio-article.html) · [RAG article](https://sathvik-alla.github.io/is373-career-research/rag-article.html). These new pages become public after the final-products changes merge and deploy. Peer-feedback issues are linked above; they preserve earlier reported retries. The current release implements graph retrieval over IndexedDB. Latest-version peer confirmation is pending.

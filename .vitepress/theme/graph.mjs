@@ -1,0 +1,67 @@
+// Curated property graph. Each edge is backed by an exact source passage.
+export function buildGraph(notes) {
+  const specs = [
+    ['member-admin', 'member', 'ADMIN_STATUS', '403', 'AR-01', 'signed-in member who requests GET /api/admin receives HTTP 403'],
+    ['visitor-admin', 'visitor', 'ADMIN_STATUS', '401', 'AR-01', 'signed-out visitor receives HTTP 401'],
+    ['administrator-admin', 'administrator', 'ADMIN_STATUS', '200', 'AR-01', 'administrator receives HTTP 200'],
+    ['dashboard-logout', 'dashboard', 'AFTER_LOGOUT_REDIRECT', 'sign-in', 'AR-02', 'After sign-out, visiting the dashboard redirects to sign-in'],
+    ['signup-role', 'signup', 'CREATES_ROLE', 'member', 'AR-03', 'New signups create member accounts'],
+    ['role-downgrade', 'administrator', 'DOWNGRADED_TO', 'member', 'AR-04', 'same session loses administrator access on the next protected request'],
+    ['password-length', 'signup', 'MIN_PASSWORD_LENGTH', '15 characters', 'AR-05', 'Signup requires at least 15 characters'],
+    ['logout-session', 'logout', 'REVOKES', 'session', 'AR-05', 'Logout revokes the session on the server'],
+  ]
+  const edges = specs.map(([id, from, type, to, sourceId, evidence]) => {
+    const note = notes.find(n => n.id === sourceId)
+    if (!note?.text.toLowerCase().includes(evidence.toLowerCase())) throw new Error(`Review graph fact ${id}: source changed or missing`)
+    return { id, from, type, to, sourceId, chunkId: note.chunkId, evidence,
+      ...(type === 'ADMIN_STATUS' ? { route: 'GET /api/admin' } : {}),
+      ...(type === 'DOWNGRADED_TO' ? { effective: 'next protected request', sameSession: true } : {}) }
+  })
+  const ids = [...new Set(edges.flatMap(e => [e.from, e.to]))].sort()
+  return { nodes: ids.map(id => ({ id, label: id })), edges }
+}
+
+// Bounded natural-language intent parser, then actual directed-edge traversal.
+// Unsupported topics never fall back silently to lexical retrieval.
+export function queryGraph(question, index) {
+  const q = question.toLowerCase()
+  let steps
+  if (/billing|credit card|cost|price|expir|reset|delete|refund/.test(q)) steps = null
+  else if (/(downgrad|becomes a member|demot)/.test(q) && /admin|administrator/.test(q))
+    steps = [['administrator', 'DOWNGRADED_TO'], [null, 'ADMIN_STATUS']]
+  else if (/admin/.test(q) && /return|status|receive|response|access/.test(q)) {
+    const role = /signed.out|visitor|anonymous/.test(q) ? 'visitor' : /\bmember\b/.test(q) ? 'member' : /administrator/.test(q) ? 'administrator' : null
+    if (role) steps = [[role, 'ADMIN_STATUS']]
+  } else if (/dashboard|private area/.test(q) && /logout|sign.out|ended my session/.test(q))
+    steps = [['dashboard', 'AFTER_LOGOUT_REDIRECT']]
+  else if (/password/.test(q) && /minimum|length|characters|at least/.test(q))
+    steps = [['signup', 'MIN_PASSWORD_LENGTH']]
+  else if (/signup|sign.up|new account/.test(q) && /role|member/.test(q))
+    steps = [['signup', 'CREATES_ROLE']]
+  else if (/logout|sign.out/.test(q) && /session|revoke/.test(q))
+    steps = [['logout', 'REVOKES']]
+  if (!steps) return { complete: false, paths: [], notes: [], reason: 'The approved graph has no supported query path for this question. It contains no billing policy. Try an account rule, access status, or role downgrade.' }
+  const paths = []
+  let current
+  for (const [start, type] of steps) {
+    const edge = index.graph.edges.find(e => e.from === (start ?? current) && e.type === type)
+    if (!edge || !index.notes.some(n => n.id === edge.sourceId && n.chunkId === edge.chunkId && n.text.includes(edge.evidence)))
+      return { complete: false, paths, notes: [], reason: `Missing source-supported relationship: ${start ?? current} / ${type}. No answer generated.` }
+    paths.push(edge)
+    current = edge.to
+  }
+  const sourceIds = [...new Set(paths.map(e => e.sourceId))]
+  return { complete: true, paths, expected: current, notes: sourceIds.map(id => index.notes.find(n => n.id === id)) }
+}
+
+export function checkGraphAnswer(output, result) {
+  const norm = s => s.toLowerCase().match(/[a-z0-9]+/g)?.join(' ') ?? ''
+  const value = norm(output), expected = norm(result.expected ?? '')
+  const text = norm(result.notes.map(n => n.text).join(' '))
+  // Accept only a short source excerpt containing the value reached by traversal.
+  if (!value || !expected || value.split(' ').length > 12) return ''
+  if (!(` ${value} `.includes(` ${expected} `)) || !(` ${text} `.includes(` ${value} `))) return ''
+  // An answer mentioning a conflicting HTTP status is not valid for this path.
+  if (/^\d{3}$/.test(expected) && (value.match(/\b\d{3}\b/g) ?? []).some(n => n !== expected)) return ''
+  return output.trim()
+}
