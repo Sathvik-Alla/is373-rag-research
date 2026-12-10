@@ -35,6 +35,8 @@ for (const missing of ['AR-01', 'AR-04']) {
   assert.equal(result.complete, false)
   assert.deepEqual(result.notes, [])
 }
+assert.match(queryGraph(multi, index).modelQuestion, /signed-in member/)
+assert.doesNotMatch(queryGraph(multi, index).modelQuestion, /403/)
 const member = queryGraph(cases[0][1], index)
 assert.equal(checkGraphAnswer('HTTP 403.', member), 'HTTP 403.')
 assert.equal(checkGraphAnswer('HTTP 200', member), '')
