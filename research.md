@@ -1,5 +1,7 @@
 # Technical research and RAG plan
 
+> Archived Plan and checkpoint research: dates, proposed actions and “pending” wording below belong to their original stage. Current status is in the [graph release](https://sathvik-alla.github.io/is373-rag-research/release.html).
+
 **Changed.** Scoped the app to account access and defined a technical reader, compared keyword, vector and graph retrieval, selected a provisional stack and prepared a five-note corpus, trace and evaluation.
 
 **Checked.** Reviewed primary technical documentation and reran the keyword fixture experiment, including repeat import and a wording miss. See [RAG actual checks](#rag-actual-checks).

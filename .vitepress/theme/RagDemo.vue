@@ -1,68 +1,59 @@
 <script setup>
 import { ref } from 'vue'
 import { withBase } from 'vitepress'
-import { buildPrompt, findAnswerExcerpt, retrieve } from './retrieval.mjs'
-
+import { buildPrompt } from './retrieval.mjs'
+import { queryGraph, checkGraphAnswer } from './graph.mjs'
+import { loadGraphStore } from './graph-store.mjs'
 const question = ref('What HTTP status code does a signed-in member receive when requesting GET /api/admin?')
-const status = ref('')
-const hit = ref(null)
-const answer = ref('')
-const busy = ref(false)
+const status = ref(''), storage = ref(''), trace = ref(null), answer = ref(''), busy = ref(false)
 let generate
-
 async function ask() {
   const query = question.value.trim()
   if (!query || busy.value) return
-  busy.value = true
-  answer.value = ''
-  hit.value = null
-  status.value = 'Searching the imported notes…'
+  busy.value = true; answer.value = ''; trace.value = null
+  status.value = 'Loading the source-backed graph.'
   try {
     const response = await fetch(withBase('/rag-index.json'))
-    if (!response.ok) throw new Error('The stored index could not be loaded.')
-    const index = await response.json()
-    const match = retrieve(query, index.notes)
-    if (!match) {
-      status.value = 'I couldn’t find an answer in the imported notes. No passage matched enough question terms.'
-      return
-    }
-    hit.value = match
-    status.value = generate ? 'Generating an answer…' : 'Loading FLAN-T5 in your browser. The first run downloads the model.'
+    if (!response.ok) throw new Error('The published graph could not be loaded.')
+    const stored = await loadGraphStore(await response.json())
+    storage.value = `Release ${stored.version}; IndexedDB ${stored.reused ? 'reused unchanged records' : 'imported atomically'}; ${stored.notes.length} notes, ${stored.graph.nodes.length} nodes, ${stored.graph.edges.length} relationships.`
+    const result = queryGraph(query, stored)
+    trace.value = result
+    if (!result.complete) { status.value = result.reason; return }
+    status.value = generate ? 'Generating from the retrieved source passages.' : 'Loading FLAN-T5 Small. First use downloads model files.'
     if (!generate) {
       const { pipeline, env } = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2')
       env.allowLocalModels = false
       generate = await pipeline('text2text-generation', 'Xenova/flan-t5-small', { dtype: 'q8', device: 'wasm' })
     }
-    const result = await generate(buildPrompt(query, match.text), { max_new_tokens: 48, do_sample: false })
-    answer.value = findAnswerExcerpt(result[0]?.generated_text ?? '', match.text)
-    status.value = answer.value ? '' : 'No verified answer excerpt. In the source passage below, look for the account role or action in your question.'
-  } catch (error) {
-    status.value = 'The demo could not finish. ' + error.message
-  } finally {
-    busy.value = false
-  }
+    const context = result.notes.map(n => n.text).join('\n')
+    const output = await generate(buildPrompt(query, context), { max_new_tokens: 48, do_sample: false })
+    answer.value = checkGraphAnswer(output[0]?.generated_text ?? '', result)
+    status.value = answer.value ? 'Model excerpt agrees with the traversed value and appears in the cited text. Verify the context below.' : 'The model did not produce a verified answer excerpt. Read the graph path and cited passages; no model answer is displayed.'
+  } catch (error) { status.value = 'The demo could not finish. ' + error.message }
+  finally { busy.value = false }
 }
 </script>
-
 <template>
   <form class="rag-form" @submit.prevent="ask">
     <label for="rag-question">Question</label>
     <input id="rag-question" v-model="question" :disabled="busy" maxlength="300" required>
     <button type="submit" :disabled="busy">Ask the guide</button>
   </form>
-  <p class="rag-status" role="status">{{ status }}</p>
-  <section v-if="hit" class="rag-result">
-    <h2>Source passage</h2>
-    <p><a :href="withBase('/sources.html#' + hit.id.toLowerCase())">{{ hit.id }}</a> · Stored chunk <code>{{ hit.chunkId }}</code> · {{ hit.score }} matching terms</p>
-    <blockquote>{{ hit.text }}</blockquote>
+  <p role="status">{{ status }}</p>
+  <p v-if="storage">{{ storage }}</p>
+  <section v-if="trace && trace.paths.length" class="rag-result">
+    <h2>Retrieved graph path</h2>
+    <ul><li v-for="edge in trace.paths" :key="edge.id"><code>{{ edge.from }}</code> → {{ edge.type }} → <code>{{ edge.to }}</code> · {{ edge.chunkId }}<span v-if="edge.route"> · {{ edge.route }}</span><span v-if="edge.effective"> · {{ edge.effective }}</span></li></ul>
+    <p v-if="trace.complete">Source-supported path value: <strong>{{ trace.expected }}</strong>. This is retrieved data, separate from the model answer.</p>
   </section>
-  <section v-if="answer" class="rag-result rag-answer">
-    <h2>Answer excerpt</h2>
-    <p>{{ answer }}</p>
-    <p>FLAN-T5 Small selected this excerpt. Check whether it answers your question.</p>
+  <section v-for="note in trace?.notes ?? []" :key="note.id" class="rag-result">
+    <h2>Source passage: {{ note.id }}</h2>
+    <p><a :href="withBase('/' + note.location)">{{ note.chunkId }} — open citation</a> · <a :href="note.origin">Original evidence</a></p>
+    <blockquote>{{ note.text }}</blockquote>
   </section>
+  <section v-if="answer" class="rag-result rag-answer"><h2>Model-generated answer excerpt</h2><p>{{ answer }}</p><p>FLAN-T5 Small output, checked against the graph value and cited text.</p></section>
 </template>
-
 <style scoped>
 .rag-form {
   display: grid;

@@ -1,5 +1,5 @@
 ---
-title: Animated Realms Access Guide
+title: Animated Realms Graph Access Guide
 sidebar: false
 ---
 
@@ -7,25 +7,24 @@ sidebar: false
 import RagDemo from '../.vitepress/theme/RagDemo.vue'
 </script>
 
-# Animated Realms Access Guide
+# Animated Realms Graph Access Guide
 
-Ask about account and permission rules. The guide searches five versioned notes and gives the highest-scoring passage to FLAN-T5 Small. Generation runs in your browser. The first run needs a network connection to download model files.
+Ask about account rules. The guide follows source-backed graph relationships, loads their passages, then runs FLAN-T5 Small in your browser. First use downloads model files and needs browser database storage.
 
 <ClientOnly><RagDemo /></ClientOnly>
 
+## Try these questions
+
+- What HTTP status code does a signed-in member receive when requesting GET /api/admin?
+- After an administrator becomes a member, what status should the existing session see on the next GET /api/admin request?
+- I ended my session. Where does the private area send me if I reopen it?
+- What minimum password length does signup require?
+- How much does the annual billing plan cost?
+
+The downgrade question needs AR-04 and AR-01. Billing is unsupported and skips generation. A graph path value is retrieved data, not a model-generated answer. The model may still fail to provide a verified excerpt.
+
 ## Import record
 
-The build imports the five original demo notes in the [source manifest](sources.md#source-manifest). It stores one chunk per note in the [published index](./rag-index.json), with a document ID and a versioned chunk ID. The example question should retrieve [AR-01](sources.md#ar-01), stored as AR-01-v1-01.
+Five approved versioned notes and eight relationships are imported into browser IndexedDB. The status reports record counts and whether the unchanged release was reused. [Open stored graph snapshot](rag-index.json) · [Permitted sources](sources.md) · [Current release, comparison and limits](release.md).
 
-## Build scope
-
-The guide uses keyword overlap and one passage per answer. It shows the model’s answer only when the words appear together in the retrieved passage. If the model output fails that check, the app keeps the passage visible for inspection. Matching text can still answer the wrong part of a question. Paraphrases can miss relevant notes, and questions requiring multiple sources are outside this version’s scope.
-
-[Technical research](research.md) · [Evaluation and baseline](evaluation.md) · [Repository](https://github.com/Sathvik-Alla/is373-rag-research)
-
-
-## Project article and demonstration
-
-[Read the source-to-answer article](https://sathvik-alla.github.io/is373-career-research/rag-article.html) for the implemented keyword choice, permitted source trace, peer change and retry, and model limits. [Both final products](https://sathvik-alla.github.io/is373-career-research/final-products.html).
-
-Try the member-access question above and open AR-01. Then ask “How much does the annual billing plan cost?” The notes contain no price; the app should report no matching passage and skip generation. A passage match or matching excerpt alone does not guarantee that it answers the question.
+[Project article](https://sathvik-alla.github.io/is373-career-research/rag-article.html) · [Both final products](https://sathvik-alla.github.io/is373-career-research/final-products.html) · [Code](https://github.com/Sathvik-Alla/is373-rag-research) · [Peer issue #5](https://github.com/Sathvik-Alla/is373-rag-research/issues/5)

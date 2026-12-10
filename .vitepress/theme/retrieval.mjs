@@ -6,7 +6,14 @@ function terms(text) {
 
 export function importNotes(markdown) {
   const notes = [...markdown.matchAll(/^#### (AR-\d{2})\r?\n\r?\n([^\r\n]+)/gm)]
-    .map(([, id, text]) => ({ id, chunkId: id + '-v1-01', text }))
+     .map(([, id, text]) => {
+      const row = markdown.split(/\r?\n/).find(line => line.startsWith('| ' + id + ' |'))
+      const fields = row?.split('|').map(part => part.trim())
+      const origin = fields?.[2]?.match(/\]\((https:\/\/[^)]+)\)/)?.[1]
+      const version = Number(fields?.[3])
+      if (!origin || !Number.isInteger(version) || version < 1 || fields?.[4] !== 'Original demo text for class prototype') throw new Error('Missing approved metadata for ' + id)
+      return { id, chunkId: `${id}-v${version}-01`, text, origin, version, permission: fields[4], location: 'sources.html#' + id.toLowerCase(), prepared: '2026-11-16' }
+    })
   if (notes.length !== 5 || new Set(notes.map(note => note.id)).size !== notes.length) {
     throw new Error('Expected five unique source notes')
   }

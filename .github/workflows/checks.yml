@@ -21,3 +21,5 @@ jobs:
           python-version: "3.12"
       - run: python check_baseline.py
       - run: node check-release.mjs
+
+      - run: node check-graph.mjs
