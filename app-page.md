@@ -7,21 +7,15 @@ sidebar: false
 import RagDemo from '../.vitepress/theme/RagDemo.vue'
 </script>
 
-# Animated Realms Graph Access Guide
+# Animated Realms Access Guide
 
-Ask about account rules. The guide follows source-backed graph relationships, loads their passages, then runs FLAN-T5 Small in your browser. First use downloads model files and needs browser database storage.
+Ask about sign-in, passwords or admin access. Compare the generated answer with the original notes. The first question that needs a model downloads FLAN-T5 Small. Allow browser storage for the graph.
 
 <ClientOnly><RagDemo /></ClientOnly>
 
-## Try these questions
+## What the guide can answer
 
-- What HTTP status code does a signed-in member receive when requesting GET /api/admin?
-- After an administrator becomes a member, what status should the existing session see on the next GET /api/admin request?
-- I ended my session. Where does the private area send me if I reopen it?
-- What minimum password length does signup require?
-- How much does the annual billing plan cost?
-
-The downgrade question needs AR-04 and AR-01. Billing is unsupported and skips generation. A graph path value is retrieved data, not a model-generated answer. The model may still fail to provide a verified excerpt.
+The guide follows relationships across five account notes. A role change uses two notes. A billing question has no supporting policy, so the guide skips generation. If a model answer fails verification, you can still inspect the sources.
 
 ## Import record
 

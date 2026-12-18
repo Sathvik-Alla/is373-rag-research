@@ -98,6 +98,8 @@ const pages = [{ text: 'Current release', link: '/release' }, { text: 'Ask the g
   ...groups.map(([page, title]) => ({ text: title, link: '/' + page }))]
 
 export default defineConfig({
+  appearance: false,
+  head: [['link', { rel: 'icon', href: 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"%3E%3Ccircle cx="20" cy="20" r="20" fill="%23153d32"/%3E%3Ctext x="6" y="27" font-size="20" fill="white"%3ESA%3C/text%3E%3C/svg%3E' }]],
   title: 'RAG Research',
   description: "Sathvik Alla · The Animated Realms Access Guide uses source-backed graph retrieval and browser inference for five versioned account notes.",
   base: '/is373-rag-research/',
