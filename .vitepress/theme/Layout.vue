@@ -10,7 +10,7 @@ const links=[['Ask','/app.html'],['Sources','/sources.html'],['Research','/resea
 <header class="bar" @keydown.esc="open=false">
 <div class="wrap row"><a class="brand" :href="withBase('/')" @click="open=false"><b>SA</b>Access Guide</a>
 <button class="menu" :aria-expanded="open" @click="open=!open">{{ open?'Close ×':'Menu ☰' }}</button>
-<nav :class="{open}" aria-label="Main"><a v-for="[label,url] in links" :key="label" :href="withBase(url)" @click="open=false">{{label}}</a></nav></div>
+<nav class="vp-raw" :class="{open}" aria-label="Main"><a v-for="[label,url] in links" :key="label" :href="withBase(url)" @click="open=false">{{label}}</a></nav></div>
 </header>
 <main id="main" :class="frontmatter.landing?'':'vp-doc paper'"><Content /></main>
 <aside class="wrap archive" aria-label="Technical research">
