@@ -1,6 +1,11 @@
+import { topics, normalize, unsupported } from './questions.mjs'
 // Curated property graph. Each edge is backed by an exact source passage.
 export function buildGraph(notes) {
   const specs = [
+    ['home-public','home','VISIBLE_TO','everyone','AR-02','The home page is open to everyone'],
+    ['dashboard-private','dashboard','VISIBILITY','private','AR-02','The dashboard is private'],
+    ['promotion','member','PROMOTION_TOOL','trusted local CLI','AR-03','The trusted local CLI can promote a member to administrator'],
+    ['role-check','protected request','READS','current database role','AR-04','Protected requests read the current database role'],
     ['member-admin', 'member', 'ADMIN_STATUS', '403', 'AR-01', 'signed-in member who requests GET /api/admin receives HTTP 403'],
     ['visitor-admin', 'visitor', 'ADMIN_STATUS', '401', 'AR-01', 'signed-out visitor receives HTTP 401'],
     ['administrator-admin', 'administrator', 'ADMIN_STATUS', '200', 'AR-01', 'administrator receives HTTP 200'],
@@ -26,7 +31,15 @@ export function buildGraph(notes) {
 export function queryGraph(question, index) {
   const q = question.toLowerCase()
   let steps
-  if (/billing|credit card|cost|price|expir|reset|delete|refund/.test(q)) steps = null
+  const intent=topics.find(t=>t.slice(2).some(x=>normalize(x)===normalize(q)))?.[1]
+  if (unsupported.test(q)) steps = null
+  else if(intent==='signup-admin'||/newly registered|just signed up|new signup/.test(q)&&/admin/.test(q))
+    steps=[['signup','CREATES_ROLE'],[null,'ADMIN_STATUS']]
+  else if(intent==='role-downgrade') steps=[['administrator','DOWNGRADED_TO'],[null,'ADMIN_STATUS']]
+  else if(intent){
+    const spec=index.graph.edges.find(e=>e.id===intent)
+    if(spec) steps=[[spec.from,spec.type]]
+  }
   else if (/(downgrad|becomes a member|demot)/.test(q) && /admin|administrator/.test(q))
     steps = [['administrator', 'DOWNGRADED_TO'], [null, 'ADMIN_STATUS']]
   else if (/admin/.test(q) && /return|status|receive|response|access/.test(q)) {
@@ -40,7 +53,7 @@ export function queryGraph(question, index) {
     steps = [['signup', 'CREATES_ROLE']]
   else if (/logout|sign.out/.test(q) && /session|revoke/.test(q))
     steps = [['logout', 'REVOKES']]
-  if (!steps) return { complete: false, paths: [], notes: [], reason: 'The approved graph has no supported query path for this question. It contains no billing policy. Try an account rule, access status, or role downgrade.' }
+  if (!steps) return { complete: false, paths: [], notes: [], reason: /billing|cost|price|payment|credit card/.test(q) ? 'The approved notes contain no billing policy or prices. No answer generated.' : /reset|recover/.test(q) ? 'The notes describe password length but contain no reset instructions. No answer generated.' : 'No supported path for this question. Try one account rule at a time.' }
   const paths = []
   let current
   for (const [start, type] of steps) {
@@ -56,7 +69,8 @@ export function queryGraph(question, index) {
     : last.type === 'AFTER_LOGOUT_REDIRECT' ? 'Where does visiting the dashboard redirect after sign-out?'
     : last.type === 'MIN_PASSWORD_LENGTH' ? 'How many characters does signup require in the password?'
     : last.type === 'CREATES_ROLE' ? 'What role do new signups create?'
-    : 'What does logout revoke on the server?'
+    : last.type === 'REVOKES' ? 'What does logout revoke on the server?'
+    : topics.find(t=>t[1]===last.id)[2]
   const sourceIds = [...new Set(paths.map(e => e.sourceId))]
   return { complete: true, paths, expected: current, modelQuestion, notes: sourceIds.map(id => index.notes.find(n => n.id === id)) }
 }

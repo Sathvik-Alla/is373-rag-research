@@ -5,7 +5,7 @@ import { importNotes, retrieve } from './.vitepress/theme/retrieval.mjs'
 const source = readFileSync('research.md', 'utf8')
 const notes = importNotes(source)
 const graph = buildGraph(notes)
-const index = { version: 2, notes, graph }
+const index = { version: 3, notes, graph }
 assert.deepEqual(buildGraph(importNotes(source)), graph)
 assert.equal(new Set(graph.edges.map(e => e.id)).size, graph.edges.length)
 assert.equal(new Set(graph.nodes.map(n => n.id)).size, graph.nodes.length)
@@ -46,6 +46,15 @@ assert.equal(queryGraph('What HTTP status does a member receive when their passw
 assert.throws(() => buildGraph(notes.map(n => n.id === 'AR-01' ? { ...n, text: n.text.replace('403', '402') } : n)), /source changed/)
 const changed = importNotes(source.replace('| 1 | Original demo text for class prototype |', '| 2 | Original demo text for class prototype |'))
 assert.equal(changed[0].chunkId, 'AR-01-v2-01')
-assert.equal(buildGraph(changed).edges[0].chunkId, 'AR-01-v2-01')
+assert.equal(buildGraph(changed).edges.find(e=>e.id==='member-admin').chunkId, 'AR-01-v2-01')
 console.log(`Expected evidence coverage: keyword ${lexical}/5; graph ${traversed}/5. Development cases, not general accuracy.`)
 console.log('Passed: deterministic reimport, unique nodes/edges, metadata version change, source-change rejection, missing-source abstention, and conflicting-answer rejection.')
+
+import {topics} from './.vitepress/theme/questions.mjs'
+for(const [,id,...questions] of topics)for(const q of questions){
+ const r=queryGraph(q,index)
+ assert.ok(r.complete,q)
+ assert.deepEqual(r.paths.map(e=>e.id),id==='signup-admin'?['signup-role','member-admin']:id==='role-downgrade'?[id,'member-admin']:[id],q)
+}
+for(const q of ['Can I reset my password?', 'Can I delete a member account?', 'How much does the annual billing plan cost?'])assert.equal(queryGraph(q,index).complete,false)
+console.log('26 example phrasings passed.',graph.nodes.length,'nodes',graph.edges.length,'edges')

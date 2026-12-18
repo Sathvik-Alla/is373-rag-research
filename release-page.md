@@ -6,6 +6,12 @@ title: Current Graph RAG Release
 
 [Ask the guide](app.md) · [Graph and source data](rag-index.json) · [Code](https://github.com/Sathvik-Alla/is373-rag-research) · [Peer-feedback issue #5](https://github.com/Sathvik-Alla/is373-rag-research/issues/5)
 
+## Release 3 · AI question matching
+
+MiniLM ranks known question phrasings by cosine similarity in the browser. If direct matching fails, up to two suggestions scoring at least 0.46 appear for confirmation. This threshold is a starting point. Similarity does not prove a rule applies. The graph and FLAN-T5 still handle answers separately.
+
+The graph adds homepage visibility, dashboard privacy, promotion tooling and current-role lookup. A new two-step path joins signup and member access. The library contains 26 supported phrasings and two unsupported examples. These tests check paths, not model accuracy. Earlier measurements below describe their original test runs.
+
 This final release replaces the earlier single-passage keyword path with a small source-backed property graph. The research pages preserve dated Plan/Build/Review evidence; their “planned” and “pending” statements are historical. This page describes current behavior. Jakai's earlier feedback and retry are recorded; his new graph-version retest is pending.
 
 ## Why graph search
@@ -17,8 +23,8 @@ The [Neo4j graph concepts](https://neo4j.com/docs/getting-started/graph-database
 ## One source through import, storage, retrieval and generation
 
 1. **Import:** read five approved original notes and their manifest origin, version, permission, preparation date and location. Notes keep stable IDs and versioned chunk IDs. The build validates every curated edge's exact supporting passage; changed evidence stops the build for review instead of silently preserving an old fact.
-2. **Representation:** create labeled nodes and eight directed typed relationships. For example, `member — ADMIN_STATUS → 403` has route `GET /api/admin`, source AR-01, chunk AR-01-v1-01 and its exact evidence. `administrator — DOWNGRADED_TO → member` has the same-session/next-request qualification from AR-04.
-3. **Storage:** the published release-2 JSON bootstraps IndexedDB database `animated-realms-graph`, schema 1, with notes/nodes/edges/meta object stores. Repeating the identical import reuses records. Changed release contents replace all four stores in one transaction, removing stale facts. Source versions come from the manifest. Browser site-data clearing or eviction can remove the database; the next online request rebuilds it from the published snapshot.
+2. **Representation:** create labeled nodes and twelve directed typed relationships. For example, `member — ADMIN_STATUS → 403` has route `GET /api/admin`, source AR-01, chunk AR-01-v1-01 and its exact evidence. `administrator — DOWNGRADED_TO → member` has the same-session/next-request qualification from AR-04.
+3. **Storage:** the published release-3 JSON bootstraps IndexedDB database `animated-realms-graph`, schema 1, with notes/nodes/edges/meta object stores. Repeating the identical import reuses records. Changed release contents replace all four stores in one transaction, removing stale facts. Source versions come from the manifest. Browser site-data clearing or eviction can remove the database; the next online request rebuilds it from the published snapshot.
 4. **Retrieval:** parse one of a limited set of account intents, then follow typed edges by their endpoints. The direct member question follows `member — ADMIN_STATUS → 403`, retrieving AR-01. The downgrade question traverses AR-04 then AR-01. Missing either supporting source prevents generation. Paths and chunk IDs are visible.
 5. **Model:** resolve the role/intent through the graph and show the normalized question before sending the retrieved passages to real FLAN-T5 Small using Transformers.js 3.7.2, q8/WASM, at most 48 new tokens and deterministic decoding. A source/path value is shown separately from model output. An excerpt is displayed only if it occurs in the retrieved passages and contains the traversed value. This narrow check reduces wrong-role status outputs; it is not a general semantic proof.
 6. **Citation:** open each versioned chunk link to its passage and follow the original evidence link. The multi-source answer needs both AR-04 and AR-01.
@@ -43,7 +49,7 @@ Live graph-model generation and IndexedDB persistence are checked separately fro
 
 That check led to a follow-up: normalize the model question after graph resolution (resolve the downgraded role to member before asking about that role's status), show that question, and expose rejected model output under an explanatory disclosure. The normalized question does not contain the expected answer value. The retrieved passages and citations stay visible. **Follow-up hosted check, runtime merge `b293877`:** the same downgrade question generated **HTTP 403.** after the graph resolved the role to member and showed the normalized question. Both source passages/links remained visible; AR-04's citation page opened and also contained AR-01. Billing still retrieved no path and skipped generation. The dashboard paraphrase retrieved AR-02 but generated `a).`, which was withheld. The password question retrieved AR-05 and value 15 characters but generated `0`, which was withheld. These two failures remain model limitations. The default direct member question and the normalized downgrade example are the checked generation demonstrations. [Machine-readable technical observations](live-checks.json).
 
-Browser persistence was observed through a full page reload: the graph reported unchanged-record reuse with 5 notes, 12 nodes and 8 edges. This is browser storage persistence, not a server-database restart test. These checks were performed by Codex, not Jakai; his latest retest remains pending.
+In release 2, browser persistence was observed through a full page reload: the graph reported unchanged-record reuse with 5 notes, 12 nodes and 8 edges. This is browser storage persistence, not a server-database restart test. These checks were performed by Codex, not Jakai; his latest retest remains pending.
 
 ## Peer change and pending follow-up
 

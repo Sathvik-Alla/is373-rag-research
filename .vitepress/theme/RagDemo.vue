@@ -7,14 +7,11 @@ import { loadGraphStore } from './graph-store.mjs'
 const question = ref('What HTTP status code does a signed-in member receive when requesting GET /api/admin?')
 const rawOutput = ref('')
 const status = ref(''), storage = ref(''), trace = ref(null), answer = ref(''), busy = ref(false)
-const examples = [
-  ['Member access', question.value],
-  ['Role downgrade', 'After an administrator becomes a member, what status should the existing session see on the next GET /api/admin request?'],
-  ['Signed out', 'I ended my session. Where does the private area send me if I reopen it?'],
-  ['Password', 'What minimum password length does signup require?'],
-  ['Billing', 'How much does the annual billing plan cost?']
-]
+import {examples,topics,suggest,unsupported} from './questions.mjs'
+const libraryPanel=ref(null), suggestions=ref([]), history=ref([]), ai=ref(true)
+function choose(text){question.value=text;ask()}
 function clearResults() {
+  suggestions.value=[]; storage.value=""
   trace.value = null
   answer.value = rawOutput.value = status.value = ''
 }
@@ -22,7 +19,9 @@ let generate
 async function ask() {
   const query = question.value.trim()
   if (!query || busy.value) return
-  busy.value = true; answer.value = ''; rawOutput.value = ''; trace.value = null
+  libraryPanel.value.open=false; clearResults()
+  busy.value = true
+  history.value=[query,...history.value.filter(q=>q!==query)].slice(0,5)
   status.value = 'Loading the source-backed graph.'
   try {
     const response = await fetch(withBase('/rag-index.json'))
@@ -31,7 +30,17 @@ async function ask() {
     storage.value = `Release ${stored.version}; IndexedDB ${stored.reused ? 'reused unchanged records' : 'imported atomically'}; ${stored.notes.length} notes, ${stored.graph.nodes.length} nodes, ${stored.graph.edges.length} relationships.`
     const result = queryGraph(query, stored)
     trace.value = result
-    if (!result.complete) { status.value = result.reason; return }
+    if (!result.complete) {
+      status.value=result.reason
+      if(ai.value && !unsupported.test(query.toLowerCase()) && !result.paths.length && !result.reason.startsWith('Missing')){
+        status.value='MiniLM is looking for similar questions. First use downloads a model.'
+        try{
+          suggestions.value=await suggest(query)
+          status.value=suggestions.value.length?'Choose the closest question below to confirm what you mean.':result.reason
+        }catch{status.value='AI suggestions unavailable. Choose a question from the library.'}
+      }
+      return
+    }
     status.value = generate ? 'Generating from the retrieved source passages.' : 'Loading FLAN-T5 Small. First use downloads model files.'
     if (!generate) {
       const { pipeline, env } = await import(/* @vite-ignore */ 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2')
@@ -42,19 +51,35 @@ async function ask() {
     const output = await generate(buildPrompt(result.modelQuestion, context), { max_new_tokens: 48, do_sample: false })
     rawOutput.value = output[0]?.generated_text ?? ''
     answer.value = checkGraphAnswer(rawOutput.value, result)
-    status.value = answer.value ? 'Model excerpt agrees with the traversed value and appears in the cited text. Verify the context below.' : 'The model did not produce a verified answer excerpt. Read the graph path and cited passages; no model answer is displayed.'
-  } catch (error) { status.value = 'The demo could not finish. ' + error.message }
+    status.value = answer.value ? 'The model excerpt matches the graph value and cited text. Check the context below.' : 'The model did not produce a verified answer excerpt. Read the graph path and cited passages; no model answer is displayed.'
+  } catch (error) { status.value = trace.value?.complete ? 'Generation unavailable. The graph evidence is still available below.' : 'Could not load the graph. Check your connection and allow browser storage.' }
   finally { busy.value = false }
 }
 </script>
 <template>
   <form class="rag-form" @submit.prevent="ask">
     <label for="rag-question">Question</label>
-    <textarea rows="3" @input="clearResults" id="rag-question" v-model="question" :disabled="busy" maxlength="300" required></textarea>
+    <textarea rows="3" @keydown.enter.exact.prevent="ask" @input="clearResults" id="rag-question" v-model="question" :disabled="busy" maxlength="300" required></textarea>
     <button type="submit" :disabled="busy">Ask the guide</button>
-    <div class="examples"><button type="button" v-for="[label,text] in examples" :key="label" :disabled="busy" @click="question=text;ask()">{{label}}</button></div>
+    <div class="examples"><button type="button" v-for="[label,text] in [...examples.slice(0,4),examples[13]]" :key="label" :disabled="busy" @click="question=text;ask()">{{label}}</button></div>
+    <label class="toggle"><input type="checkbox" v-model="ai" :disabled="busy"> Suggest related questions with MiniLM</label>
   </form>
+  <details ref="libraryPanel" class="library">
+    <summary>Browse all 28 questions</summary>
+    <div v-for="[label,id,...prompts] in [...topics,['Outside the notes','unknown',examples[13][1],examples[14][1]]]" :key="id">
+      <strong>{{label}}</strong>
+      <button type="button" v-for="text in prompts" :key="text" :disabled="busy" @click="choose(text)">{{text}} →</button>
+    </div>
+  </details>
   <p role="status">{{ status }}</p>
+  <div class="library" v-if="suggestions.length"><strong>AI suggestions · select to ask</strong>
+    <button v-for="item in suggestions" :key="item.text" @click="choose(item.text)">{{item.text}} →</button>
+  </div>
+  <section v-if="trace?.complete" class="rag-result">
+    <small>FROM THE GRAPH · {{ trace.paths.length }} {{trace.paths.length===1?'STEP':'STEPS'}}</small>
+    <h2>{{trace.paths.at(-1).type==='ADMIN_STATUS'?'HTTP ':''}}{{trace.expected}}</h2>
+    <p v-for="note in trace.notes" :key="note.id"><a :href="withBase('/'+note.location)">{{note.id}}</a> · {{note.text}}</p>
+  </section>
   <section v-if="answer" class="rag-result rag-answer"><h2>Model-generated answer excerpt</h2><p>{{ answer }}</p><p>FLAN-T5 Small output, checked against the graph value and cited text.</p></section>
   <small v-if="storage">{{ storage }}</small>
   <section v-if="trace && trace.paths.length" class="rag-result">
@@ -66,9 +91,13 @@ async function ask() {
   <section v-for="note in trace?.notes ?? []" :key="note.id" class="rag-result">
     <h2>Source passage: {{ note.id }}</h2>
     <p><a :href="withBase('/' + note.location)">{{ note.chunkId }} — open citation</a> · <a :href="note.origin">Original evidence</a></p>
-    <blockquote>{{ note.text }}</blockquote>
+
   </section>
   <details v-if="rawOutput && !answer"><summary>Why was the model answer withheld?</summary><p>Rejected model output (not a verified answer): {{ rawOutput }}</p></details>
+  <details v-if="history.length" class="library"><summary>Recent questions · this page only</summary>
+    <button v-for="text in history" :key="text" :disabled="busy" @click="choose(text)">{{ text }} ↻</button>
+    <button :disabled="busy" @click="history=[];question='';clearResults()">Clear history</button>
+  </details>
 </template>
 <style scoped>
 .rag-form {
@@ -112,4 +141,13 @@ async function ask() {
 .rag-result h2{font-size:24px}
 .rag-result li{font-size:15px}
 small{color:#53665d}
+.library{margin:14px 0;border-radius:14px;border:1px solid #b9ccc0;padding:14px 18px;background:white}
+.library summary{font-weight:650;cursor:pointer;color:#153d32}
+.library div{padding:12px 0;border-top:1px solid #d7e2dc}
+.library button{display:block;text-align:left;padding:9px 0;color:#205a47;font-size:15px}
+.library button:hover{text-decoration:underline}
+.toggle{font-size:14px}
+.toggle input{accent-color:#d5ad76}
+.rag-form textarea{width:100%}
+.rag-result small{letter-spacing:.08em;font-weight:650}
 </style>

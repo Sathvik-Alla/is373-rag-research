@@ -80,7 +80,7 @@ mkdirSync(new URL('public/', folder), { recursive: true })
 writeFileSync(new URL('public/live-checks.json', folder), readFileSync(new URL('../live-checks.json', import.meta.url)))
 writeFileSync(new URL('public/rag-index.json', folder), JSON.stringify({
   source: 'research.md#source-manifest',
-  version: 2,
+  version: 3,
   notes: importNotes(source),
   graph: buildGraph(importNotes(source)),
 }, null, 2) + '\n')
